@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisVPN — Secure Tunnel &amp; Control Center</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elevated: #0d1424;
+      --card: rgba(15, 23, 42, 0.88);
+      --card-2: rgba(20, 31, 56, 0.9);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.4);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.1), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Login View */
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(34, 197, 94, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: rgba(148, 163, 184, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      border-color: rgba(134, 239, 172, 0.5);
+      color: #041309;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .helper-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .error-msg {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    /* App Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .session-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .session-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+
+    /* Main Grid */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Connection Status Banner */
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .status-banner.connected {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(20, 83, 45, 0.16);
+    }
+
+    .status-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pulse-ring {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      position: relative;
+    }
+
+    .connected .pulse-ring {
+      background: var(--accent-2);
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.2);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.58);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Server List */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.7);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .server-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .server-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.58);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .server-item:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .server-item.active {
+      border-color: var(--accent);
+      background: rgba(14, 165, 233, 0.12);
+    }
+
+    .server-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .server-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-good {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .badge-mid {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    .badge-accent {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #22c55e;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Split Tunneling & Port Forwarding & Diagnostics */
+    .app-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .app-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .app-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .app-chip button:hover {
+      color: var(--danger);
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .inline-form input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
+    .meter-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.5s ease;
+    }
+
+    pre.config-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: #bae6fd;
+      overflow-x: auto;
+      margin-top: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.08);
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .note-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-badge">AV</div>
+        <div>
+          <h1>AegisVPN Control</h1>
+          <span>Legaler Tunnel-Manager &amp; Netzwerk-Steuerung</span>
+        </div>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 18px;">
+        Melde dich mit deinem Account an, um Server zu verwalten, Tunnel-Regeln festzulegen und WireGuard-Profile zu exportieren.
+      </p>
+
+      <div id="loginError" class="error-msg"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-Mail-Adresse</label>
+          <input id="loginEmail" type="email" value="alex@aegisvpn.local" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Passwort</label>
+          <input id="loginPassword" type="password" value="TunnelPass2026!" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Einloggen</button>
+      </form>
+
+      <div class="helper-box">
+        <strong>Demo-Zugang:</strong><br />
+        E-Mail: <code>alex@aegisvpn.local</code><br />
+        Passwort: <code>TunnelPass2026!</code><br />
+        <span style="display:block; margin-top:6px; color:#94a3b8;">
+          Die Session wird lokal im Browser gespeichert (inkl. Logout &amp; Profilwechsel).
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="dashboardView" class="container hidden">
+    <header class="topbar">
+      <div class="brand" style="margin-bottom: 0;">
+        <div class="brand-badge">AV</div>
+        <div>
+          <h1>AegisVPN Dashboard</h1>
+          <span>WireGuard &amp; OpenVPN Steuerzentrale</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div class="session-pill">
+          <span class="session-dot"></span>
+          <span>Eingeloggt als <strong id="activeUserLabel" style="color: var(--text);"></strong></span>
+        </div>
+        <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <div class="note-banner">
+      <strong>Hinweis zur Funktionsweise:</strong> Diese Web-App simuliert und verwaltet den VPN-Tunnelstatus, Latenz-Checks, Split-Tunneling-Regeln, Port-Forwarding-Profile und WireGuard-<code>.conf</code>-Dateien direkt im Browser. Für echten System-Netzwerkverkehr auf deinem Gerät importierst du die erzeugte WireGuard-Konfiguration in deinen lokalen WireGuard-Client oder verbindest sie mit einem eigenen VPN-Server.
+    </div>
+
+    <!-- HERO: CONNECTION & SERVERS -->
+    <section class="hero-grid">
+      <!-- Tunnel Control -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">VPN-Tunnelstatus</div>
+            <div class="card-sub" id="tunnelSubtitle">Bereit zum Verbinden</div>
+          </div>
+          <span id="protocolBadge" class="badge badge-accent">WireGuard · ChaCha20</span>
+        </div>
+
+        <div id="statusBanner" class="status-banner">
+          <div class="status-main">
+            <div class="pulse-ring"></div>
+            <div>
+              <div id="statusHeadline" style="font-weight: 700; font-size: 1.05rem;">Getrennt</div>
+              <div id="statusDetail" style="font-size: 0.84rem; color: var(--muted);">
+                Kein aktiver Tunnel — wähle einen Server und starte die Verbindung.
+              </div>
+            </div>
+          </div>
+          <button id="toggleConnectBtn" class="btn btn-success">Verbinden</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Aktiver Endpunkt</div>
+            <div class="stat-value" id="endpointValue">Frankfurt #01</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Virtuelle Tunnel-IP</div>
+            <div class="stat-value" id="virtualIpValue">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Laufzeit &amp; Ping</div>
+            <div class="stat-value" id="uptimePingValue">00:00:00 · 14 ms</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="fastestServerBtn" class="btn btn-sm">Schnellsten Server wählen</button>
+            <button id="rotateKeyBtn" class="btn btn-sm">Session-Schlüssel rotieren</button>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--muted);" id="cipherInfo">
+            MTU: 1420 · DNS: Quad9 / Unbound
+          </div>
+        </div>
+      </div>
+
+      <!-- Server Selection -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Server-Standorte</div>
+            <div class="card-sub">Sortiert nach Auslastung &amp; Latenz</div>
+          </div>
+          <button id="pingAllBtn" class="btn btn-sm">Ping messen</button>
+        </div>
+
+        <div class="toolbar">
+          <input id="serverSearch" class="search-input" type="text" placeholder="Stadt, Land oder Protokoll suchen..." />
+          <select id="protocolSelect" style="padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(2, 6, 23, 0.7); color: var(--text); font-size: 0.86rem;">
+            <option value="WireGuard">WireGuard</option>
+            <option value="OpenVPN TCP">OpenVPN TCP</option>
+            <option value="OpenVPN UDP">OpenVPN UDP</option>
+          </select>
+        </div>
+
+        <div id="serverList" class="server-list"></div>
+      </div>
+    </section>
+
+    <!-- NEW FEATURES GRID -->
+    <section class="features-grid">
+      <!-- Schutz- & Komfort-Features -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Schutz- &amp; Komfort-Features</div>
+            <div class="card-sub">Praktische Funktionen für den Alltag</div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem;">Kill Switch (Netzwerk-Sperre)</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">Blockiert Datenverkehr, falls der VPN-Tunnel unerwartet abbricht.</div>
+          </div>
+          <label class="switch">
+            <input id="killSwitchToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem;">Auto-Connect in öffentlichen WLANs</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">Baut automatisch eine geschützte Verbindung bei ungesicherten Hotspots auf.</div>
+          </div>
+          <label class="switch">
+            <input id="autoConnectToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem;">Tracker- &amp; Malware-DNS-Filter</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">Filtert bekannte Schad-Domains und aggressive Werbe-Tracker auf DNS-Ebene.</div>
+          </div>
+          <label class="switch">
+            <input id="dnsFilterToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem;">LAN-Zugriff erlauben</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">Erlaubt Kommunikation mit lokalen Geräten (z. B. Drucker oder NAS).</div>
+          </div>
+          <label class="switch">
+            <input id="lanAccessToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Split Tunneling -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Split Tunneling</div>
+            <div class="card-sub">Lege fest, welche Apps oder Domains den VPN nutzen oder umgehen</div>
+          </div>
+          <select id="splitModeSelect" style="padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: rgba(2, 6, 23, 0.7); color: var(--text); font-size: 0.82rem;">
+            <option value="exclude">Ausnahmen (umgehen VPN)</option>
+            <option value="include">Nur diese Apps über VPN</option>
+          </select>
+        </div>
+
+        <p style="font-size: 0.82rem; color: var(--muted);">
+          Füge Apps oder Domains hinzu (z. B. lokales Banking, Gaming-Launcher oder Media-Server):
+        </p>
+
+        <form id="splitAppForm" class="inline-form">
+          <input id="splitAppInput" type="text" placeholder="z. B. steam.exe oder bank.de" required />
+          <button type="submit" class="btn btn-primary btn-sm">Hinzufügen</button>
+        </form>
+
+        <div id="splitAppList" class="app-chip-list"></div>
+      </div>
+
+      <!-- Speed & Stability Test + Port Forwarding -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Verbindungstest &amp; Port-Weiterleitung</div>
+            <div class="card-sub">Durchsatz-Check &amp; temporäre Tunnel-Ports</div>
+          </div>
+          <button id="runSpeedTestBtn" class="btn btn-sm">Speedtest starten</button>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.84rem;">
+            <span style="color: var(--muted);">Gemessener Durchsatz:</span>
+            <strong id="speedResultText">Noch nicht getestet</strong>
+          </div>
+          <div class="meter-bar">
+            <div id="speedMeterFill" class="meter-fill"></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 4px;">Port Forwarding (für Self-Hosting / P2P)</div>
+          <div style="font-size: 0.79rem; color: var(--muted);">Öffnet einen zugewiesenen Port auf dem Tunnel-Gateway.</div>
+          <form id="portForm" class="inline-form">
+            <input id="portInput" type="number" min="1024" max="65535" placeholder="Port (z. B. 51820)" required />
+            <button type="submit" class="btn btn-sm">Port öffnen</button>
+          </form>
+          <div id="portList" class="app-chip-list"></div>
+        </div>
+      </div>
+
+      <!-- WireGuard Config Export & Live Log -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">WireGuard-Konfiguration &amp; Aktivitätslog</div>
+            <div class="card-sub">Konfiguration herunterladen oder kopieren</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="copyConfigBtn" class="btn btn-sm">Kopieren</button>
+            <button id="downloadConfigBtn" class="btn btn-primary btn-sm">.conf laden</button>
+          </div>
+        </div>
+
+        <pre id="wgConfigPreview" class="config-box"></pre>
+
+        <div style="margin-top: 14px;">
+          <div style="font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--muted);">Tunnel-Protokoll</div>
+          <div id="activityLog" class="log-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEMO_USERS = {
+      "alex@aegisvpn.local": {
+        password: "TunnelPass2026!",
+        name: "Alex Weber",
+        plan: "Pro Tunnel"
+      },
+      "admin@aegisvpn.local": {
+        password: "AdminPass2026!",
+        name: "Netzwerk-Admin",
+        plan: "Enterprise"
+      }
+    };
+
+    const SERVERS = [
+      { id: "de-fra-01", city: "Frankfurt", country: "Deutschland", flag: "🇩🇪", ip: "185.220.101.14", vIp: "10.88.1.12", ping: 14, load: 24, pubKey: "k7G9mN4pR2vX8zQ1wE5tY7uI9oP3aS6dF8gH0jK2lM4=" },
+      { id: "nl-ams-02", city: "Amsterdam", country: "Niederlande", flag: "🇳🇱", ip: "194.187.251.42", vIp: "10.88.2.19", ping: 21, load: 31, pubKey: "mP2qR7sT9uV1wX3yZ5aB7cD9eF1gH3iJ5kL7mN9oP1=" },
+      { id: "ch-zur-01", city: "Zürich", country: "Schweiz", flag: "🇨🇭", ip: "178.209.50.88", vIp: "10.88.3.07", ping: 19, load: 18, pubKey: "xZ4cV6bN8mQ2wE4rT6yU8iO0pA2sD4fG6hJ8kL0zX2=" },
+      { id: "se-sto-03", city: "Stockholm", country: "Schweden", flag: "🇸🇪", ip: "193.138.218.71", vIp: "10.88.4.25", ping: 34, load: 29, pubKey: "qA1zW2sX3eD4cR5fV6tG7bY8hN9uJ0mI1kO2lP3;4=" },
+      { id: "gb-lon-02", city: "London", country: "Großbritannien", flag: "🇬🇧", ip: "185.159.157.11", vIp: "10.88.5.14", ping: 28, load: 44, pubKey: "pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7kJ6=" },
+      { id: "us-nyc-01", city: "New York", country: "USA", flag: "🇺🇸", ip: "198.54.132.90", vIp: "10.88.6.40", ping: 92, load: 37, pubKey: "vB5nM6kJ7hG8fD9sA0pO1iU2yT3rE4wQ5zX6cV7bN8=" }
+    ];
+
+    const state = {
+      user: null,
+      connected: false,
+      selectedServerId: "de-fra-01",
+      protocol: "WireGuard",
+      secondsConnected: 0,
+      splitMode: "exclude",
+      splitApps: ["sparkasse.de", "lokaler-drucker.local"],
+      ports: [51820],
+      clientPrivateKey: "cH8jK2lM4nB6vC8xZ0aS2dF4gH6jK8lM0nB2vC4xZ6=",
+      logs: []
+    };
+
+    let timerInterval = null;
+
+    // Elements
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const activeUserLabel = document.getElementById("activeUserLabel");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const statusBanner = document.getElementById("statusBanner");
+    const statusHeadline = document.getElementById("statusHeadline");
+    const statusDetail = document.getElementById("statusDetail");
+    const tunnelSubtitle = document.getElementById("tunnelSubtitle");
+    const toggleConnectBtn = document.getElementById("toggleConnectBtn");
+    const endpointValue = document.getElementById("endpointValue");
+    const virtualIpValue = document.getElementById("virtualIpValue");
+    const uptimePingValue = document.getElementById("uptimePingValue");
+    const protocolBadge = document.getElementById("protocolBadge");
+    const protocolSelect = document.getElementById("protocolSelect");
+
+    const serverListEl = document.getElementById("serverList");
+    const serverSearchEl = document.getElementById("serverSearch");
+    const pingAllBtn = document.getElementById("pingAllBtn");
+    const fastestServerBtn = document.getElementById("fastestServerBtn");
+    const rotateKeyBtn = document.getElementById("rotateKeyBtn");
+
+    const killSwitchToggle = document.getElementById("killSwitchToggle");
+    const autoConnectToggle = document.getElementById("autoConnectToggle");
+    const dnsFilterToggle = document.getElementById("dnsFilterToggle");
+    const lanAccessToggle = document.getElementById("lanAccessToggle");
+
+    const splitModeSelect = document.getElementById("splitModeSelect");
+    const splitAppForm = document.getElementById("splitAppForm");
+    const splitAppInput = document.getElementById("splitAppInput");
+    const splitAppList = document.getElementById("splitAppList");
+
+    const runSpeedTestBtn = document.getElementById("runSpeedTestBtn");
+    const speedResultText = document.getElementById("speedResultText");
+    const speedMeterFill = document.getElementById("speedMeterFill");
+
+    const portForm = document.getElementById("portForm");
+    const portInput = document.getElementById("portInput");
+    const portList = document.getElementById("portList");
+
+    const wgConfigPreview = document.getElementById("wgConfigPreview");
+    const copyConfigBtn = document.getElementById("copyConfigBtn");
+    const downloadConfigBtn = document.getElementById("downloadConfigBtn");
+    const activityLogEl = document.getElementById("activityLog");
+
+    function addLog(message) {
+      const now = new Date().toTimeString().split(" ")[0];
+      state.logs.unshift(`[${now}] ${message}`);
+      state.logs = state.logs.slice(0, 40);
+      renderLogs();
+    }
+
+    function renderLogs() {
+      activityLogEl.innerHTML = state.logs
+        .map((entry) => `<div class="log-entry">${escapeHtml(entry)}</div>`)
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getSelectedServer() {
+      return SERVERS.find((s) => s.id === state.selectedServerId) || SERVERS[0];
+    }
+
+    function formatDuration(totalSec) {
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function buildWireGuardConfig() {
+      const server = getSelectedServer();
+      const dns = dnsFilterToggle.checked ? "9.9.9.9, 149.112.112.112" : "1.1.1.1, 9.9.9.9";
+      const allowedIps = lanAccessToggle.checked ? "0.0.0.0/0, ::/0" : "0.0.0.0/0";
+      return [
+        "[Interface]",
+        `PrivateKey = ${state.clientPrivateKey}`,
+        `Address = ${server.vIp}/24`,
+        `DNS = ${dns}`,
+        "MTU = 1420",
+        "",
+        "[Peer]",
+        `PublicKey = ${server.pubKey}`,
+        `Endpoint = ${server.ip}:51820`,
+        `AllowedIPs = ${allowedIps}`,
+        "PersistentKeepalive = 25"
+      ].join("
+");
+    }
+
+    function renderServers() {
+      const q = serverSearchEl.value.trim().toLowerCase();
+      const filtered = SERVERS
+        .filter((s) =>
+          !q ||
+          s.city.toLowerCase().includes(q) ||
+          s.country.toLowerCase().includes(q) ||
+          s.ip.toLowerCase().includes(q)
+        )
+        .sort((a, b) => a.ping - b.ping);
+
+      serverListEl.innerHTML = filtered
+        .map((s) => {
+          const isActive = s.id === state.selectedServerId;
+          const pingClass = s.ping <= 30 ? "badge-good" : "badge-mid";
+          return `
+            <div class="server-item ${isActive ? "active" : ""}" data-server-id="${s.id}">
+              <div>
+                <div class="server-name">${s.flag} ${escapeHtml(s.city)} <span style="color:var(--muted); font-weight:400;">(${escapeHtml(s.country)})</span></div>
+                <div class="server-meta">Gateway ${s.ip} · Auslastung ${s.load}%</div>
+              </div>
+              <span class="badge ${pingClass}">${s.ping} ms</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      serverListEl.querySelectorAll(".server-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.getAttribute("data-server-id");
+          state.selectedServerId = id;
+          const srv = getSelectedServer();
+          addLog(`Server gewechselt auf ${srv.city} (${srv.ping} ms).`);
+          if (state.connected) {
+            addLog(`Tunnel neu aufgebaut über ${srv.city} (${srv.vIp}).`);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderSplitApps() {
+      splitAppList.innerHTML = state.splitApps
+        .map(
+          (app, idx) => `
+            <span class="app-chip">
+              <span>${escapeHtml(app)}</span>
+              <button type="button" data-idx="${idx}" title="Entfernen">×</button>
+            </span>
+          `
+        )
+        .join("");
+
+      splitAppList.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          const removed = state.splitApps.splice(idx, 1)[0];
+          addLog(`Split-Tunneling-Eintrag entfernt: ${removed}`);
+          renderSplitApps();
+        });
+      });
+    }
+
+    function renderPorts() {
+      portList.innerHTML = state.ports
+        .map(
+          (port, idx) => `
+            <span class="app-chip">
+              <span>Port ${port}</span>
+              <button type="button" data-pidx="${idx}" title="Port schließen">×</button>
+            </span>
+          `
+        )
+        .join("");
+
+      portList.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-pidx"));
+          const closed = state.ports.splice(idx, 1)[0];
+          addLog(`Port-Weiterleitung geschlossen: ${closed}`);
+          renderPorts();
+        });
+      });
+    }
+
+    function renderTunnelStatus() {
+      const srv = getSelectedServer();
+      endpointValue.textContent = `${srv.city} · ${srv.ping} ms`;
+      protocolBadge.textContent = `${state.protocol} · Aktiv`;
+
+      if (state.connected) {
+        statusBanner.classList.add("connected");
+        statusHeadline.textContent = `Verbunden mit ${srv.city}`;
+        statusDetail.textContent = `Verschlüsselter ${state.protocol}-Tunnel aktiv · Gateway ${srv.ip}`;
+        tunnelSubtitle.textContent = "Verbindung geschützt";
+        virtualIpValue.textContent = srv.vIp;
+        toggleConnectBtn.textContent = "Trennen";
+        toggleConnectBtn.className = "btn btn-danger";
+      } else {
+        statusBanner.classList.remove("connected");
+        statusHeadline.textContent = "Getrennt";
+        statusDetail.textContent = state.killSwitchToggle.checked
+          ? "Kill Switch aktiv: Ungeschützter Traffic bei Verbindungsabbruch gesperrt."
+          : "Kein aktiver VPN-Tunnel.";
+        tunnelSubtitle.textContent = "Bereit zum Verbinden";
+        virtualIpValue.textContent = "—";
+        toggleConnectBtn.textContent = "Verbinden";
+        toggleConnectBtn.className = "btn btn-success";
+      }
+
+      uptimePingValue.textContent = `${formatDuration(state.secondsConnected)} · ${srv.ping} ms`;
+      wgConfigPreview.textContent = buildWireGuardConfig();
+    }
+
+    function renderAll() {
+      renderServers();
+      renderSplitApps();
+      renderPorts();
+      renderTunnelStatus();
+    }
+
+    // Login & Session
+    function showDashboard(userObj) {
+      state.user = userObj;
+      activeUserLabel.textContent = `${userObj.name} (${userObj.plan})`;
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      if (state.logs.length === 0) {
+        addLog(`Login erfolgreich als ${userObj.name}.`);
+        if (autoConnectToggle.checked) {
+          connectTunnel();
+        }
+      }
+      renderAll();
+    }
+
+    function connectTunnel() {
+      if (state.connected) return;
+      state.connected = true;
+      const srv = getSelectedServer();
+      addLog(`Tunnel gestartet (${state.protocol}) -> ${srv.city} [${srv.vIp}].`);
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        state.secondsConnected += 1;
+        renderTunnelStatus();
+      }, 1000);
+      renderTunnelStatus();
+    }
+
+    function disconnectTunnel() {
+      if (!state.connected) return;
+      state.connected = false;
+      clearInterval(timerInterval);
+      addLog(
+        killSwitchToggle.checked
+          ? "VPN getrennt — Kill Switch hält Netzwerk-Schutz aktiv."
+          : "VPN getrennt."
+      );
+      renderTunnelStatus();
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const found = DEMO_USERS[email];
+
+      if (!found || found.password !== password) {
+        loginError.textContent = "Ungültige E-Mail-Adresse oder falsches Passwort.";
+        loginError.style.display = "block";
+        return;
+      }
+
+      loginError.style.display = "none";
+      localStorage.setItem("aegis_vpn_user", email);
+      showDashboard({ email, ...found });
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      disconnectTunnel();
+      localStorage.removeItem("aegis_vpn_user");
+      state.user = null;
+      state.secondsConnected = 0;
+      dashboardView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+
+    toggleConnectBtn.addEventListener("click", () => {
+      if (state.connected) {
+        disconnectTunnel();
+      } else {
+        connectTunnel();
+      }
+    });
+
+    protocolSelect.addEventListener("change", () => {
+      state.protocol = protocolSelect.value;
+      addLog(`Protokoll auf ${state.protocol} umgestellt.`);
+      renderTunnelStatus();
+    });
+
+    pingAllBtn.addEventListener("click", () => {
+      SERVERS.forEach((s) => {
+        const delta = Math.floor(Math.random() * 9) - 4;
+        s.ping = Math.max(8, s.ping + delta);
+        s.load = Math.min(88, Math.max(12, s.load + Math.floor(Math.random() * 7) - 3));
+      });
+      addLog("Latenz- und Auslastungswerte aller Server aktualisiert.");
+      renderAll();
+    });
+
+    fastestServerBtn.addEventListener("click", () => {
+      const fastest = [...SERVERS].sort((a, b) => a.ping - b.ping)[0];
+      state.selectedServerId = fastest.id;
+      addLog(`Schnellster Server gewählt: ${fastest.city} (${fastest.ping} ms).`);
+      renderAll();
+    });
+
+    rotateKeyBtn.addEventListener("click", () => {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+      let key = "";
+      for (let i = 0; i < 43; i++) {
+        key += chars[Math.floor(Math.random() * chars.length)];
+      }
+      state.clientPrivateKey = key + "=";
+      addLog("Neuer WireGuard Session-Schlüssel generiert.");
+      renderTunnelStatus();
+    });
+
+    serverSearchEl.addEventListener("input", renderServers);
+
+    [killSwitchToggle, autoConnectToggle, dnsFilterToggle, lanAccessToggle].forEach((el) => {
+      el.addEventListener("change", () => {
+        const label = el.closest(".toggle-row").querySelector("div > div").textContent.trim();
+        addLog(`${label}: ${el.checked ? "aktiviert" : "deaktiviert"}.`);
+        renderTunnelStatus();
+      });
+    });
+
+    splitModeSelect.addEventListener("change", () => {
+      state.splitMode = splitModeSelect.value;
+      addLog(
+        state.splitMode === "exclude"
+          ? "Split Tunneling Modus: Ausnahmen umgehen VPN."
+          : "Split Tunneling Modus: Nur ausgewählte Einträge nutzen VPN."
+      );
+    });
+
+    splitAppForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = splitAppInput.value.trim();
+      if (!val) return;
+      state.splitApps.push(val);
+      splitAppInput.value = "";
+      addLog(`Split-Tunneling-Regel hinzugefügt: ${val}`);
+      renderSplitApps();
+    });
+
+    portForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const portNum = Number(portInput.value);
+      if (portNum < 1024 || portNum > 65535) return;
+      if (!state.ports.includes(portNum)) {
+        state.ports.push(portNum);
+        addLog(`Port-Weiterleitung aktiviert für Port ${portNum}.`);
+      }
+      portInput.value = "";
+      renderPorts();
+    });
+
+    runSpeedTestBtn.addEventListener("click", () => {
+      runSpeedTestBtn.disabled = true;
+      speedResultText.textContent = "Messe Durchsatz...";
+      speedMeterFill.style.width = "35%";
+
+      setTimeout(() => {
+        speedMeterFill.style.width = "72%";
+      }, 350);
+
+      setTimeout(() => {
+        const base = state.connected ? 640 : 780;
+        const speed = base + Math.floor(Math.random() * 190);
+        const pct = Math.min(100, Math.round((speed / 1000) * 100));
+        speedMeterFill.style.width = pct + "%";
+        speedResultText.textContent = `${speed} Mbit/s (${state.connected ? "über Tunnel" : "direkt"})`;
+        addLog(`Durchsatztest abgeschlossen: ${speed} Mbit/s.`);
+        runSpeedTestBtn.disabled = false;
+      }, 850);
+    });
+
+    copyConfigBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildWireGuardConfig());
+        addLog("WireGuard-Konfiguration in die Zwischenablage kopiert.");
+      } catch {
+        addLog("Konfiguration bereit zum Kopieren im Vorschaufenster.");
+      }
+    });
+
+    downloadConfigBtn.addEventListener("click", () => {
+      const srv = getSelectedServer();
+      const blob = new Blob([buildWireGuardConfig()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `aegisvpn-${srv.id}.conf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      addLog(`Konfigurationsdatei aegisvpn-${srv.id}.conf heruntergeladen.`);
+    });
+
+    // Auto-restore saved session
+    const savedEmail = localStorage.getItem("aegis_vpn_user");
+    if (savedEmail && DEMO_USERS[savedEmail]) {
+      showDashboard({ email: savedEmail, ...DEMO_USERS[savedEmail] });
+    }
+  </script>
+</body>
+</html>
